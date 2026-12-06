@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Welcome</title>
+  <meta name="description" content="A simple page with information for you.">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <style>
+    :root { color-scheme: light; --ink:#171717; --muted:#737373; --line:#eaeaea; --accent:#171717; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:#fff; color:var(--ink); font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    .shell { width:min(100% - 36px,720px); margin:0 auto; min-height:100svh; display:flex; flex-direction:column; }
+    header { display:flex; align-items:center; gap:12px; padding:25px 0; border-bottom:1px solid var(--line); }
+    .logo { width:42px; height:42px; object-fit:contain; border-radius:10px; }
+    .brand { font-size:15px; font-weight:750; letter-spacing:-.02em; }
+    main { flex:1; display:flex; flex-direction:column; justify-content:center; padding:42px 0 56px; }
+    .eyebrow { color:var(--muted); font-size:12px; font-weight:650; letter-spacing:.12em; text-transform:uppercase; margin:0 0 15px; }
+    h1 { font-size:clamp(30px,7vw,48px); line-height:1.08; letter-spacing:-.045em; margin:0 0 18px; white-space:pre-line; }
+    .body { font-size:17px; line-height:1.7; color:#525252; white-space:pre-line; margin:0; }
+    .visual { width:100%; max-height:560px; object-fit:contain; margin-top:28px; border-radius:16px; background:#fafafa; }
+    .caption { color:var(--muted); font-size:13px; line-height:1.5; margin:10px 0 0; }
+    footer { border-top:1px solid var(--line); padding:18px 0 24px; color:#a3a3a3; font-size:12px; text-align:center; }
+    .hidden { display:none !important; }
+    .error { text-align:center; padding:50px 0; }
+    @media (max-width:480px) { .shell{width:min(100% - 30px,720px)} header{padding:19px 0} main{padding:34px 0 44px} .body{font-size:16px} }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <img class="logo" id="logo" src="assets/logo.svg" alt="Company logo">
+      <div class="brand" id="brand">YOUR COMPANY</div>
+    </header>
+    <main id="content" aria-live="polite">
+      <p class="eyebrow" id="eyebrow"></p>
+      <h1 id="title">Loading…</h1>
+      <p class="body" id="message"></p>
+      <img class="visual hidden" id="visual" alt="">
+      <p class="caption hidden" id="caption"></p>
+    </main>
+    <footer id="footer">© <span id="year"></span> YOUR COMPANY</footer>
+  </div>
+  <script src="content.js"></script>
+  <script>
+    (() => {
+      const params = new URLSearchParams(location.search);
+      const id = params.get("id") || "001";
+      const config = window.QR_SITE_CONFIG || {};
+      const item = (config.pages || {})[id];
+      const brand = config.brandName || "YOUR COMPANY";
+      document.title = item ? `${item.title} | ${brand}` : `Page not found | ${brand}`;
+      document.getElementById("brand").textContent = brand;
+      document.getElementById("footer").innerHTML = `© ${new Date().getFullYear()} ${escapeHtml(brand)}`;
+      document.getElementById("year").textContent = new Date().getFullYear();
+      const logo = document.getElementById("logo");
+      if (config.logo) logo.src = config.logo;
+
+      if (!item) {
+        document.getElementById("content").innerHTML =
+          '<section class="error"><h1>This page is unavailable</h1><p class="body">Please check the QR code or contact us.</p></section>';
+        return;
+      }
+      document.getElementById("eyebrow").textContent = item.eyebrow || "";
+      document.getElementById("title").textContent = item.title || "";
+      document.getElementById("message").textContent = item.message || "";
+      const visual = document.getElementById("visual");
+      if (item.image) {
+        visual.src = item.image;
+        visual.alt = item.imageAlt || item.title || "Promotional image";
+        visual.classList.remove("hidden");
+        visual.onerror = () => visual.classList.add("hidden");
+      }
+      const caption = document.getElementById("caption");
+      if (item.caption) { caption.textContent = item.caption; caption.classList.remove("hidden"); }
+    })();
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+  </script>
+</body>
+</html>

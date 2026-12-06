@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR Link Builder</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f7f7;color:#171717;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:900px;margin:36px auto;padding:0 18px}.panel{background:white;border:1px solid #e8e8e8;border-radius:16px;padding:24px}
+h1{font-size:28px;margin:0 0 8px;letter-spacing:-.03em}p{color:#666;line-height:1.6}
+label{display:block;font-size:13px;font-weight:650;margin:18px 0 7px}
+input,textarea{width:100%;border:1px solid #ddd;border-radius:9px;padding:12px;font:inherit}
+textarea{min-height:180px;resize:vertical}button{background:#171717;color:white;border:0;border-radius:9px;padding:12px 17px;font:inherit;font-weight:650;cursor:pointer;margin-top:16px}
+.note{font-size:13px;color:#777}.results{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:20px}
+.card{background:white;border:1px solid #e8e8e8;border-radius:12px;padding:14px;overflow-wrap:anywhere}
+.qr{min-height:170px;display:grid;place-items:center}.qr img{max-width:160px}.card a{display:block;font-size:12px;color:#555;margin-top:8px}
+</style>
+</head>
+<body><div class="wrap"><div class="panel">
+<h1>QR Link Builder</h1>
+<p>Generate QR codes that point directly to your hosted landing pages. One line per QR ID. Example IDs: 001, 002, 003.</p>
+<label for="base">Your published website URL</label>
+<input id="base" placeholder="https://yourname.github.io/your-repo/" value="">
+<label for="ids">QR IDs (one per line)</label>
+<textarea id="ids">001
+002
+003</textarea>
+<button id="generate">Generate QR codes</button>
+<p class="note">This tool generates static QR images in your browser. It does not add ads or tracking. The QR destination pages are hosted separately by you.</p>
+<div class="results" id="results"></div>
+</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+document.getElementById('generate').addEventListener('click',()=>{
+ const base=document.getElementById('base').value.trim();
+ const ids=[...new Set(document.getElementById('ids').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean))];
+ const results=document.getElementById('results'); results.innerHTML='';
+ if(!/^https?:\/\//i.test(base)){alert('Enter your full published website URL, starting with https://');return}
+ if(!ids.length){alert('Enter at least one QR ID.');return}
+ ids.forEach(id=>{
+   const url=new URL(base); url.searchParams.set('id',id);
+   const card=document.createElement('div');card.className='card';
+   const title=document.createElement('strong');title.textContent='QR '+id;
+   const qr=document.createElement('div');qr.className='qr';
+   const link=document.createElement('a');link.href=url.href;link.textContent=url.href;link.target='_blank';link.rel='noopener';
+   card.append(title,qr,link);results.append(card);
+   new QRCode(qr,{text:url.href,width:160,height:160,colorDark:'#111111',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});
+   setTimeout(()=>{
+     const canvas=qr.querySelector('canvas');
+     if(canvas){
+       const a=document.createElement('a');a.href=canvas.toDataURL('image/png');a.download='QR-'+id+'.png';
+       a.textContent='Download PNG';a.style.marginTop='10px';a.style.fontWeight='650';card.append(a);
+     }
+   },100);
+ });
+});
+</script></body></html>
